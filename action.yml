@@ -1,0 +1,40 @@
+name: 'Vigie'
+description: "Audit de configuration de sécurité d'un site : TLS, en-têtes, cookies, CORS et redirections."
+author: 'Tom Tas'
+branding:
+  icon: 'shield'
+  color: 'blue'
+
+inputs:
+  url:
+    description: 'Adresse http ou https du site à auditer.'
+    required: true
+  output:
+    description: 'Format du rapport : text, json, html ou sarif.'
+    required: false
+    default: 'text'
+  output-file:
+    description: 'Chemin du fichier de rapport. Vide = sortie standard.'
+    required: false
+    default: ''
+  fail-on:
+    description: 'Seuil qui fait échouer le job : critical, fail, warn ou none.'
+    required: false
+    default: 'critical'
+
+runs:
+  using: 'composite'
+  steps:
+    - name: 'Audit Vigie'
+      shell: bash
+      env:
+        VIGIE_URL: ${{ inputs.url }}
+        VIGIE_OUTPUT: ${{ inputs.output }}
+        VIGIE_OUTPUT_FILE: ${{ inputs.output-file }}
+        VIGIE_FAIL_ON: ${{ inputs.fail-on }}
+      run: |
+        args=("$GITHUB_ACTION_PATH/cli.js" "$VIGIE_URL" --output "$VIGIE_OUTPUT" --fail-on "$VIGIE_FAIL_ON")
+        if [ -n "$VIGIE_OUTPUT_FILE" ]; then
+          args+=(--output-file "$VIGIE_OUTPUT_FILE")
+        fi
+        node "${args[@]}"

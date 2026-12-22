@@ -1,13 +1,23 @@
 # Vigie
 
+[![npm version](https://img.shields.io/npm/v/vigie.svg)](https://www.npmjs.com/package/vigie)
+[![CI](https://github.com/TasTom/vigie/actions/workflows/ci.yml/badge.svg)](https://github.com/TasTom/vigie/actions/workflows/ci.yml)
+[![Licence MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Node >= 18](https://img.shields.io/badge/node-%3E%3D18-5FA04E.svg)](package.json)
+
 **Audit de la configuration de sécurité d'un site web.** TLS, en-têtes de
 sécurité, cookies, politique CORS, chaîne de redirections.
 
 ```bash
-# Sans installation
-npx github:TasTom/vigie exemple.fr
+# Sans installation, depuis npm
+npx vigie exemple.fr
 
-# Ou en clonant
+# Ou installé globalement
+npm install -g vigie
+vigie exemple.fr
+
+# Sans npm, directement depuis GitHub ou en clonant
+npx github:TasTom/vigie exemple.fr
 git clone https://github.com/TasTom/vigie
 cd vigie && npm install && node cli.js exemple.fr
 ```
@@ -32,6 +42,81 @@ https://example.com/
 
 Aucune dépendance de production, aucune clé, aucun déploiement : une commande
 et le rapport s'affiche.
+
+## Options de la ligne de commande
+
+| Option | Description |
+|---|---|
+| `-o, --output <format>` | Format du rapport : `text` (défaut), `json`, `html` ou `sarif` |
+| `--json` | Raccourci historique pour `--output json` |
+| `--output-file <chemin>` | Écrit le rapport dans un fichier au lieu de la sortie standard |
+| `--fail-on <niveau>` | Seuil qui fait sortir avec le code `1` : `critical` (défaut), `fail`, `warn` ou `none` |
+| `-h, --help` | Affiche l'aide et les exemples |
+| `-v, --version` | Affiche la version |
+
+**Codes de sortie** : `0` audit réussi sans constat au niveau demandé, `1`
+constat au niveau demandé par `--fail-on`, `2` erreur d'arguments ou
+d'exécution (site injoignable, adresse bloquée par la protection SSRF…).
+
+Avec `--fail-on critical` (le défaut), seuls les constats critiques font
+échouer la commande : un site noté 97 avec un simple en-tête `Server` visible
+reste un succès. Pour une CI plus stricte, `fail` échoue sur tout constat en
+échec, `warn` sur tout échec ou avertissement, et `none` ne fait jamais
+échouer la commande tout en produisant le rapport.
+
+```bash
+vigie image.warult-tools.com --output html --output-file rapport.html
+vigie image.warult-tools.com --output sarif --output-file vigie.sarif --fail-on warn
+vigie image.warult-tools.com --json --fail-on none
+```
+
+## Formats de sortie
+
+- **`text`** — le rapport lisible en terminal, avec couleurs ANSI uniquement
+  sur un TTY et jamais si `NO_COLOR` est défini.
+- **`json`** — le rapport brut et complet, pratique pour un script ou une
+  bibliothèque.
+- **`html`** — une page autonome, sans script ni ressource externe, lisible
+  hors ligne et imprimable. Toutes les données venant du site audité sont
+  échappées avant insertion.
+- **`sarif`** — un journal SARIF 2.1.0 pour l'analyse de code. Seuls les
+  constats en échec (`error`) et à durcir (`warning`) deviennent des résultats,
+  chacun avec sa règle, sa preuve et sa correction suggérée. Les constats
+  conformes et les informations restent hors du journal.
+
+## GitHub Actions
+
+Le dépôt expose une action composite (`action.yml`) qui lance Vigie sans
+installation : aucun `npm install` n'est nécessaire côté workflow.
+
+```yaml
+name: Audit de sécurité
+on: [push, pull_request]
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  vigie:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: TasTom/vigie@v1.1.0
+        with:
+          url: https://image.warult-tools.com
+          output: sarif
+          output-file: vigie.sarif
+          fail-on: critical
+      - uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: vigie.sarif
+```
+
+Les entrées disponibles sont `url` (obligatoire), `output` (`text` par défaut),
+`output-file` (vide = sortie standard) et `fail-on` (`critical` par défaut).
+Pour un simple contrôle sans remontée dans l'onglet Security, retirez l'étape
+`upload-sarif` et l'option `output-file`.
 
 ---
 
@@ -135,8 +220,13 @@ rapports. Un test la verrouille.
 ## Tests
 
 ```bash
-npm test     # 55 tests
+npm test     # 81 tests
 ```
+
+La CI GitHub (`.github/workflows/ci.yml`) rejoue la suite sur Node 20 et 22,
+puis vérifie le contenu du paquet avec `npm pack --dry-run`. Les tests de la
+couche CLI couvrent les options, les codes de sortie, l'échappement HTML et la
+structure SARIF sans réseau.
 
 Aucun réseau, aucun serveur de test : le module analysé est une **fonction
 pure**, qui reçoit un relevé et n'appelle ni socket ni horloge. C'est ce qui

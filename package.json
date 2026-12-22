@@ -1,6 +1,6 @@
 {
   "name": "vigie",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Audit de la configuration de sécurité d'un site : TLS, en-têtes, cookies, CORS et chaîne de redirections. CLI et bibliothèque, sans dépendance.",
   "main": "lib/index.js",
   "bin": {
@@ -9,7 +9,9 @@
   "files": [
     "lib",
     "cli.js",
-    "README.md"
+    "action.yml",
+    "README.md",
+    "CHANGELOG.md"
   ],
   "scripts": {
     "test": "vitest run",
@@ -26,7 +28,11 @@
     "hsts",
     "csp",
     "ssrf",
-    "http-headers"
+    "http-headers",
+    "cli",
+    "ci",
+    "sarif",
+    "github-action"
   ],
   "license": "MIT",
   "author": "Tom Tas",

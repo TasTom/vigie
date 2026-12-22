@@ -1,6 +1,6 @@
 # Vigie
 
-[![npm version](https://img.shields.io/npm/v/vigie.svg)](https://www.npmjs.com/package/vigie)
+[![Version](https://img.shields.io/github/v/tag/TasTom/vigie?sort=semver&label=version)](https://github.com/TasTom/vigie/tags)
 [![CI](https://github.com/TasTom/vigie/actions/workflows/ci.yml/badge.svg)](https://github.com/TasTom/vigie/actions/workflows/ci.yml)
 [![Licence MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Node >= 18](https://img.shields.io/badge/node-%3E%3D18-5FA04E.svg)](package.json)
@@ -9,18 +9,20 @@
 sécurité, cookies, politique CORS, chaîne de redirections.
 
 ```bash
-# Sans installation, depuis npm
-npx vigie exemple.fr
+# Sans installation, directement depuis GitHub
+npx github:TasTom/vigie exemple.fr
 
-# Ou installé globalement
-npm install -g vigie
+# Ou installé globalement depuis GitHub
+npm install -g github:TasTom/vigie
 vigie exemple.fr
 
-# Sans npm, directement depuis GitHub ou en clonant
-npx github:TasTom/vigie exemple.fr
+# Ou en clonant
 git clone https://github.com/TasTom/vigie
 cd vigie && npm install && node cli.js exemple.fr
 ```
+
+Vigie n'est pas publié sur le registre npm : il s'installe depuis ce dépôt
+GitHub, ou s'utilise directement comme action dans un workflow (voir plus bas).
 
 ```
 https://example.com/
